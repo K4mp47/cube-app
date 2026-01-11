@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@import "https://esm.sh/react@^19.2.3";
+@import "https://esm.sh/react-dom@^19.2.3";
+@import "https://esm.sh/@geist-ui/core@^2.3.0";
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -20,7 +24,35 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #1e1e1e;
+  margin: 0;
+  overflow: hidden;
+  font-family: "JetBrains+Mono", monospace;
+}
+
+::selection {
+  background: #c792ea;
+  color: #000;
+}
+
+.retro-text {
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+@keyframes blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: blink 1s step-end infinite;
 }

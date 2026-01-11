@@ -1,0 +1,136 @@
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+
+/**
+ * A true 3D ASCII cube generator.
+ * Renders into a 2D string buffer using rotation matrices.
+ */
+const AsciiCube: React.FC = () => {
+  const [frame, setFrame] = useState("");
+  const A = useRef(0); // Rotation X
+  const B = useRef(0); // Rotation Y
+  const C = useRef(0); // Rotation Z
+
+  const width = 60;
+  const height = 60;
+  const cubeSize = 20;
+  const backgroundASCIICode = " ";
+
+  const zBuffer = useRef<number[]>(new Array(width * height).fill(0));
+  const buffer = useRef<string[]>(
+    new Array(width * height).fill(backgroundASCIICode),
+  );
+
+  const calculateX = (
+    i: number,
+    j: number,
+    k: number,
+    A: number,
+    B: number,
+    C: number,
+  ) => {
+    return (
+      j * Math.sin(A) * Math.sin(B) * Math.cos(C) -
+      k * Math.cos(A) * Math.sin(B) * Math.cos(C) +
+      j * Math.cos(A) * Math.sin(C) +
+      k * Math.sin(A) * Math.sin(C) +
+      i * Math.cos(B) * Math.cos(C)
+    );
+  };
+
+  const calculateY = (
+    i: number,
+    j: number,
+    k: number,
+    A: number,
+    B: number,
+    C: number,
+  ) => {
+    return (
+      j * Math.cos(A) * Math.cos(C) +
+      k * Math.sin(A) * Math.cos(C) -
+      j * Math.sin(A) * Math.sin(B) * Math.sin(C) +
+      k * Math.cos(A) * Math.sin(B) * Math.sin(C) -
+      i * Math.cos(B) * Math.sin(C)
+    );
+  };
+
+  const calculateZ = (
+    i: number,
+    j: number,
+    k: number,
+    A: number,
+    B: number,
+  ) => {
+    return (
+      k * Math.cos(A) * Math.cos(B) -
+      j * Math.sin(A) * Math.cos(B) +
+      i * Math.sin(B)
+    );
+  };
+
+  const calculateForSurface = (
+    cubeX: number,
+    cubeY: number,
+    cubeZ: number,
+    ch: string,
+  ) => {
+    const x = calculateX(cubeX, cubeY, cubeZ, A.current, B.current, C.current);
+    const y = calculateY(cubeX, cubeY, cubeZ, A.current, B.current, C.current);
+    const z = calculateZ(cubeX, cubeY, cubeZ, A.current, B.current) + 100;
+
+    const ooz = 1 / z;
+
+    const xp = Math.floor(width / 2 + 40 * ooz * x * 2);
+    const yp = Math.floor(height / 2 + 40 * ooz * y);
+
+    const idx = xp + yp * width;
+    if (idx >= 0 && idx < width * height) {
+      if (ooz > zBuffer.current[idx]) {
+        zBuffer.current[idx] = ooz;
+        buffer.current[idx] = ch;
+      }
+    }
+  };
+
+  useEffect(() => {
+    const renderInterval = setInterval(() => {
+      buffer.current.fill(backgroundASCIICode);
+      zBuffer.current.fill(0);
+
+      // Render surfaces with different characters to mimic the image
+      // Note: Rotation mostly on Y axis as requested
+      for (let cubeX = -cubeSize; cubeX < cubeSize; cubeX += 0.8) {
+        for (let cubeY = -cubeSize; cubeY < cubeSize; cubeY += 0.8) {
+          calculateForSurface(cubeX, cubeY, cubeSize, "#");
+          calculateForSurface(cubeSize, cubeY, cubeX, "$");
+          calculateForSurface(-cubeSize, cubeY, -cubeX, "@");
+          calculateForSurface(-cubeX, cubeY, -cubeSize, "%");
+          calculateForSurface(cubeX, cubeSize, cubeY, "*");
+          calculateForSurface(cubeX, -cubeSize, -cubeY, "+");
+        }
+      }
+
+      let output = "";
+      for (let k = 0; k < width * height; k++) {
+        output += k % width === 0 ? "\n" : buffer.current[k];
+      }
+      setFrame(output);
+
+      // Increment rotations - B is the Y axis
+      A.current += 0.02;
+      B.current += 0.05;
+      C.current += 0.01;
+    }, 30);
+
+    return () => clearInterval(renderInterval);
+  }, []);
+
+  return (
+    <pre className="text-[8px] sm:text-[10px] md:text-[12px] leading-[0.8] font-mono text-white opacity-80 select-none whitespace-pre">
+      {frame}
+    </pre>
+  );
+};
+
+export default AsciiCube;
