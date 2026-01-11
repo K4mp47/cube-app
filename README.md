@@ -153,5 +153,3 @@ export default function Home() {
 ## Wrapping up
 
 This creates a responsive, rotating 3D cube rendered entirely with ASCII characters, styled using Tailwind CSS classes for positioning and font adjustments.
-
-# cube-app
