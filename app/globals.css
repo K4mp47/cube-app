@@ -1,8 +1,7 @@
-@import "tailwindcss";
-
 @import "https://esm.sh/react@^19.2.3";
 @import "https://esm.sh/react-dom@^19.2.3";
 @import "https://esm.sh/@geist-ui/core@^2.3.0";
+@import "tailwindcss";
 
 :root {
   --background: #ffffff;
